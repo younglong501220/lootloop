@@ -99,6 +99,8 @@ export default function App() {
 
   const [trackNodes, setTrackNodes] = useState<TrackNode[]>(DEFAULT_TRACK_NODES);
   const [placedItems, setPlacedItems] = useState<PlacedItemInstance[]>([]);
+  // 手機／平板（單欄）時，軌道與數值下方改用分頁：戰鬥紀錄｜背包與戰利品
+  const [mobileTab, setMobileTab] = useState<'combat' | 'bag'>('bag');
   const [lootTrayItems, setLootTrayItems] = useState<InventoryItem[]>([]);
   const [heldItem, setHeldItem] = useState<InventoryItem | null>(null);
 
@@ -1693,7 +1695,7 @@ export default function App() {
             title="戰術裝備預設組合 (Presets)"
           >
             <BookmarkCheck className="w-3.5 h-3.5 text-indigo-400" />
-            <span>預設組合</span>
+            <span className="hidden sm:inline">預設組合</span>
           </button>
 
           {/* Skill Runes button */}
@@ -1704,7 +1706,7 @@ export default function App() {
             title="主動技能符文 (Active Skill Runes)"
           >
             <Zap className="w-3.5 h-3.5 text-purple-400" />
-            <span>技能符文</span>
+            <span className="hidden sm:inline">技能符文</span>
           </button>
 
           {/* Achievements button */}
@@ -1734,7 +1736,7 @@ export default function App() {
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-xs font-bold text-sky-300 transition"
           >
             <HelpCircle className="w-3.5 h-3.5" />
-            <span>玩法說明</span>
+            <span className="hidden sm:inline">玩法說明</span>
           </button>
 
           {/* Codex Compendium button */}
@@ -1744,7 +1746,7 @@ export default function App() {
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition"
           >
             <BookOpen className="w-3.5 h-3.5 text-amber-400" />
-            <span>圖鑑</span>
+            <span className="hidden sm:inline">圖鑑</span>
           </button>
 
           {/* Keybindings button */}
@@ -1755,7 +1757,7 @@ export default function App() {
             title="自訂按鍵綁定 (K)"
           >
             <Keyboard className="w-3.5 h-3.5 text-amber-400" />
-            <span>快捷鍵</span>
+            <span className="hidden sm:inline">快捷鍵</span>
           </button>
         </div>
       </header>
@@ -1830,7 +1832,31 @@ export default function App() {
             </div>
           </div>
 
+          {/* 手機／平板的分頁切換（電腦版兩欄並排，不顯示） */}
+          <div className="lg:hidden grid grid-cols-2 gap-2" role="tablist" aria-label="內容分頁">
+            {([
+              ['bag', '🎒 背包與戰利品'],
+              ['combat', '⚔️ 戰鬥紀錄'],
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={mobileTab === id}
+                onClick={() => setMobileTab(id)}
+                className={`min-h-[44px] rounded-xl border text-sm font-bold transition ${
+                  mobileTab === id
+                    ? 'bg-amber-500/20 border-amber-400/70 text-amber-200'
+                    : 'bg-slate-900/80 border-slate-800 text-slate-400'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           {/* Combat Display & Live Logs with Shake and Damage Popups */}
+          <div className={`${mobileTab === 'combat' ? '' : 'hidden'} lg:block`}>
           <CombatDisplay
             player={player}
             monster={currentMonster}
@@ -1843,10 +1869,11 @@ export default function App() {
             activeCastRuneId={activeCastRuneId}
             activeEvent={currentEnvironmentalEvent}
           />
+          </div>
         </section>
 
         {/* Right Side: Backpack Grid, Synergies, and Loot Tray */}
-        <section className="lg:col-span-6 flex flex-col gap-3">
+        <section className={`lg:col-span-6 ${mobileTab === 'bag' ? 'flex' : 'hidden'} lg:flex flex-col gap-3`}>
           {/* Backpack Management Card */}
           <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 shadow-xl flex flex-col items-center">
             <BackpackGrid
