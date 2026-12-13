@@ -1613,7 +1613,7 @@ export default function App() {
         </div>
 
         {/* Center: Controls & Game Speeds */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center rounded-xl bg-slate-950 p-1 border border-slate-800 shadow-inner">
             <button
               type="button"
@@ -1684,7 +1684,7 @@ export default function App() {
         </div>
 
         {/* Feature Buttons: Achievements, Combat Replay, How to Play, Codex */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {/* Presets button */}
           <button
             type="button"
